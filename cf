@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Usage:
+#   ./cf new 1702 A        -> creates 1702/A.cpp from the template
+#   ./cf run 1702 A        -> compiles and runs 1702/A.cpp (reads stdin)
+#   ./cf run 1702 A < in   -> feed an input file
+#   ./cf test 1702 A       -> runs against 1702/A.in and diffs with 1702/A.out
+set -euo pipefail
+cd "$(dirname "$0")"
+
+cmd="${1:-}"; contest="${2:-}"; prob="${3:-}"
+[[ -z "$cmd" || -z "$contest" || -z "$prob" ]] && { sed -n '2,6p' "$0"; exit 1; }
+
+src="$contest/$prob.cpp"
+bin="/tmp/cf_${contest}_${prob}"
+CXXFLAGS="-std=c++17 -O2 -Wall -Wextra -Wshadow -DLOCAL"
+
+case "$cmd" in
+  new)
+    mkdir -p "$contest"
+    [[ -e "$src" ]] && { echo "$src already exists"; exit 1; }
+    sed "s|^// Problem: \$|// Problem: ${contest}${prob}|; s|^// URL: \$|// URL: https://codeforces.com/contest/${contest}/problem/${prob}|" \
+      templates/template.cpp > "$src"
+    echo "created $src"
+    ;;
+  run)
+    g++ $CXXFLAGS "$src" -o "$bin" && "$bin"
+    ;;
+  test)
+    g++ $CXXFLAGS "$src" -o "$bin"
+    if [[ -f "$contest/$prob.out" ]]; then
+      if diff <("$bin" < "$contest/$prob.in") "$contest/$prob.out"; then echo "OK"; else echo "WRONG"; exit 1; fi
+    else
+      "$bin" < "$contest/$prob.in"
+    fi
+    ;;
+  *) echo "unknown command: $cmd"; exit 1 ;;
+esac

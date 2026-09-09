@@ -1,0 +1,9 @@
+# compiled binaries
+*.o
+*.out.bin
+a.out
+/**/[A-H]
+/**/[A-H][0-9]
+.DS_Store
+.vscode/
+.idea/
