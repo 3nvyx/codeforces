@@ -24,6 +24,16 @@ codeforces/
 Sample inputs go in `<contest>/<problem>.in` and expected outputs in `<contest>/<problem>.out`.
 `dbg(...)` prints to stderr only when compiled with `-DLOCAL`, so it is safe to leave in submissions.
 
+## Interview practice (offline)
+
+`leetcode75/` is a separate Python kit: the NeetCode 75 grouped by pattern, with tests, hints,
+explanations and reference solutions. See [leetcode75/README.md](leetcode75/README.md).
+
+```bash
+leetcode75/lc next       # first unsolved problem
+leetcode75/lc test 1     # check your solution
+```
+
 ## Stats
 
 | Metric        | Value |

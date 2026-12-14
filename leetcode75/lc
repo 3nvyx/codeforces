@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""Helper for the offline NeetCode 75 kit.
+
+Usage (a problem is its number, part of its name, or a path inside its folder):
+  ./lc list                 all 75 problems by group
+  ./lc test 12              run your solution.py against the tests
+  ./lc test 12 -s           same, but show your print() output
+  ./lc test two_sum -x      stop at the first failing case
+  ./lc test 12 --all        full details for every failing case (default: first 3)
+  ./lc run 12               run solution.py as a script (for your own experiments)
+  ./lc hint 12              reveal the next hint (one per call)
+  ./lc hint 12 2            show hint 2 specifically
+  ./lc ref 12               run the tests against reference.py (sanity check)
+  ./lc status               solved / unsolved for every group
+  ./lc next                 the first problem you have not solved yet
+  ./lc reset 12             save your attempt as solution.prev.py, restore the empty stub
+  ./lc open 12              open the problem and your solution in Cursor
+  ./lc setup                (re)create .venv with pytest  -- needs internet
+"""
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+PY = ROOT / ".venv" / "bin" / "python"
+STATE = ROOT / ".state"
+
+GREEN, RED, YELLOW, DIM, BOLD, RESET = (
+    ("\033[32m", "\033[31m", "\033[33m", "\033[2m", "\033[1m", "\033[0m")
+    if sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+    else ("",) * 6
+)
+
+
+def die(msg):
+    print(msg, file=sys.stderr)
+    sys.exit(1)
+
+
+def groups():
+    return sorted(p for p in ROOT.iterdir() if p.is_dir() and re.match(r"\d\d_", p.name))
+
+
+def problems():
+    return sorted(
+        (p for g in groups() for p in g.iterdir() if (p / "test_solution.py").is_file()),
+        key=lambda p: p.name,
+    )
+
+
+def title(folder):
+    readme = folder / "README.md"
+    if readme.is_file():
+        first = readme.read_text().splitlines()[0]
+        return first.lstrip("# ").strip()
+    return folder.name
+
+
+def resolve(arg):
+    """Problem number, name fragment, or any path inside a problem folder."""
+    path = Path(arg).expanduser()
+    if path.exists():
+        path = path.resolve()
+        for cand in [path, *path.parents]:
+            if (cand / "test_solution.py").is_file():
+                return cand
+        die(f"{arg} is not inside a problem folder (open a problem's solution.py first)")
+    all_problems = problems()
+    if arg.isdigit():
+        hits = [p for p in all_problems if p.name.startswith(f"{int(arg):02d}_")]
+    else:
+        key = arg.lower().replace("-", "_").replace(" ", "_")
+        hits = [p for p in all_problems if key in p.name]
+        exact = [p for p in hits if p.name.split("_", 1)[1] == key]
+        hits = exact or hits
+    if not hits:
+        die(f"no problem matches '{arg}' (try ./lc list)")
+    if len(hits) > 1:
+        die("'%s' matches several problems:\n%s" % (arg, "\n".join(f"  {p.name}" for p in hits)))
+    return hits[0]
+
+
+def env(**extra):
+    e = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONPATH=str(ROOT / "lib"))
+    e.update(extra)
+    return e
+
+
+def need_venv():
+    if not PY.exists():
+        die("pytest is not set up yet. Run ./lc setup while you have internet.")
+
+
+def pytest(paths, extra=(), **env_extra):
+    need_venv()
+    cmd = [str(PY), "-m", "pytest", *map(str, paths), *extra]
+    return subprocess.run(cmd, cwd=ROOT, env=env(**env_extra)).returncode
+
+
+def cmd_list(_):
+    for g in groups():
+        print(f"\n{BOLD}{g.name}{RESET}")
+        for p in sorted(g.iterdir()):
+            if (p / "test_solution.py").is_file():
+                print(f"  {title(p)}")
+
+
+def cmd_test(args, impl="solution"):
+    if not args:
+        die("which problem? e.g. ./lc test 12")
+    folder = resolve(args[0])
+    label = "reference solution" if impl == "reference" else "your solution"
+    print(f"{BOLD}{title(folder)}{RESET}  {DIM}({label}){RESET}", flush=True)
+    extra = [a for a in args[1:] if a != "--all"]
+    details = "0" if "--all" in args[1:] else "3"
+    code = pytest([folder], extra, LC_IMPL=impl, LC_MAX_DETAILS=details)
+    if code == 0:
+        print(f"{GREEN}ACCEPTED{RESET}  all test cases pass")
+    else:
+        print(f"{RED}NOT YET{RESET}  stuck? ./lc hint {folder.name[:2]}")
+    return code
+
+
+def cmd_ref(args):
+    return cmd_test(args, impl="reference")
+
+
+def cmd_run(args):
+    if not args:
+        die("which problem? e.g. ./lc run 12")
+    folder = resolve(args[0])
+    python = PY if PY.exists() else Path(sys.executable)
+    return subprocess.run([str(python), "solution.py", *args[1:]], cwd=folder, env=env()).returncode
+
+
+def cmd_hint(args):
+    if not args:
+        die("which problem? e.g. ./lc hint 12")
+    folder = resolve(args[0])
+    text = (folder / "hints.md").read_text()
+    hints = [
+        h.strip()
+        for h in re.findall(r"<summary>.*?</summary>(.*?)</details>", text, flags=re.S)
+    ]
+    if not hints:
+        die(f"no hints found in {folder / 'hints.md'}")
+    marker = STATE / "hints" / folder.name
+    if len(args) > 1:
+        k = int(args[1])
+    else:
+        seen = int(marker.read_text()) if marker.is_file() else 0
+        k = min(seen + 1, len(hints))
+    if not 1 <= k <= len(hints):
+        die(f"this problem has hints 1-{len(hints)}")
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    marker.write_text(str(max(k, int(marker.read_text()) if marker.is_file() else 0)))
+    print(f"{BOLD}{title(folder)}{RESET}  hint {k}/{len(hints)}\n")
+    print(hints[k - 1])
+    if k == len(hints):
+        print(f"\n{DIM}That was the last hint. Next stop: explanation.md, then reference.py.{RESET}")
+    else:
+        print(f"\n{DIM}Run it again for hint {k + 1}.{RESET}")
+
+
+def collect_status():
+    need_venv()
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "status.json"
+        subprocess.run(
+            [str(PY), "-m", "pytest", "--tb=no", "--continue-on-collection-errors", "."],
+            cwd=ROOT, env=env(LC_STATUS_FILE=str(out)),
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        results = json.loads(out.read_text()) if out.is_file() else {}
+    status = {}
+    for p in problems():
+        r = results.get(p.name)
+        if r is None or r["error"]:
+            status[p] = "error"
+        elif r["failed"] == 0 and r["passed"] > 0:
+            status[p] = "solved"
+        elif r["passed"] > 0:
+            status[p] = "partial"
+        else:
+            status[p] = "todo"
+    return status
+
+
+def is_untouched(folder):
+    stub, sol = folder / ".stub.py", folder / "solution.py"
+    return stub.is_file() and sol.is_file() and stub.read_text() == sol.read_text()
+
+
+def cmd_status(_):
+    print(f"{DIM}running every test...{RESET}")
+    status = collect_status()
+    solved_total = 0
+    for g in groups():
+        ps = [p for p in status if p.parent == g]
+        solved = sum(status[p] == "solved" for p in ps)
+        solved_total += solved
+        print(f"\n{BOLD}{g.name}{RESET}  {solved}/{len(ps)}")
+        for p in ps:
+            s = status[p]
+            if s == "solved":
+                mark = f"{GREEN}[x]{RESET}"
+            elif s == "partial":
+                mark = f"{YELLOW}[~]{RESET}"
+            elif s == "error" and not is_untouched(p):
+                mark = f"{RED}[!]{RESET}"
+            else:
+                mark = "[ ]"
+            print(f"  {mark} {title(p)}")
+    print(f"\n{BOLD}{solved_total}/{len(status)} solved{RESET}"
+          f"   {DIM}[x] solved  [~] some cases pass  [!] crashes on import  [ ] not started{RESET}")
+
+
+def cmd_next(_):
+    status = collect_status()
+    for p, s in status.items():
+        if s != "solved":
+            rel = p.relative_to(ROOT)
+            print(f"{BOLD}{title(p)}{RESET}")
+            print(f"  read:  {rel}/README.md")
+            print(f"  code:  {rel}/solution.py")
+            print(f"  test:  ./lc test {p.name[:2]}")
+            return
+    print(f"{GREEN}All 75 solved.{RESET}")
+
+
+def cmd_reset(args):
+    if not args:
+        die("which problem? e.g. ./lc reset 12")
+    folder = resolve(args[0])
+    stub, sol = folder / ".stub.py", folder / "solution.py"
+    if not stub.is_file():
+        die(f"{stub} is missing, cannot reset")
+    if sol.is_file() and sol.read_text() != stub.read_text():
+        shutil.copyfile(sol, folder / "solution.prev.py")
+        print(f"saved your attempt as {(folder / 'solution.prev.py').relative_to(ROOT)}")
+    shutil.copyfile(stub, sol)
+    marker = STATE / "hints" / folder.name
+    if marker.is_file():
+        marker.unlink()
+    print(f"reset {title(folder)}")
+
+
+def cmd_open(args):
+    if not args:
+        die("which problem? e.g. ./lc open 12")
+    folder = resolve(args[0])
+    editor = shutil.which("cursor") or shutil.which("code")
+    if not editor:
+        die(f"no cursor/code command found; open {folder} yourself")
+    subprocess.run([editor, str(folder / "README.md"), str(folder / "solution.py")])
+
+
+def cmd_setup(_):
+    subprocess.check_call([sys.executable, "-m", "venv", str(ROOT / ".venv")])
+    subprocess.check_call([str(PY), "-m", "pip", "install", "--quiet", "pytest"])
+    subprocess.check_call([str(PY), "-m", "pytest", "--version"])
+    print("ready")
+
+
+COMMANDS = {
+    "list": cmd_list, "test": cmd_test, "ref": cmd_ref, "run": cmd_run, "hint": cmd_hint,
+    "status": cmd_status, "next": cmd_next, "reset": cmd_reset, "open": cmd_open,
+    "setup": cmd_setup,
+}
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] not in COMMANDS:
+        print(__doc__.strip())
+        sys.exit(0 if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help", "help") else 1)
+    sys.exit(COMMANDS[sys.argv[1]](sys.argv[2:]) or 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -7,3 +7,9 @@ a.out
 .DS_Store
 .vscode/
 .idea/
+
+# leetcode75 practice kit
+leetcode75/.venv/
+leetcode75/.state/
+__pycache__/
+solution.prev.py
