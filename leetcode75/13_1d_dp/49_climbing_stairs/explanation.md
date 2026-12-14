@@ -53,7 +53,7 @@ Answer: 8.
 
 | Approach | Time | Space | Note |
 |----------|------|-------|------|
-| Plain recursion | O(1.618ⁿ) | O(n) | Times out from about n = 35 |
+| Plain recursion | O(1.618ⁿ) | O(n) | Times out well before n = 40 |
 | Recursion + memo (`@functools.cache` or a dict) | O(n) | O(n) | Top-down DP; same recurrence |
 | Table `dp[0..n]` | O(n) | O(n) | Bottom-up DP |
 | Two variables (this one) | O(n) | O(1) | The table only ever reads its last two cells |

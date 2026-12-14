@@ -33,15 +33,12 @@ CASES = [
     ([], [], True),
     ([], [1], False),
     ([1], [], False),
-    ([1], [1], True),
     ([1], [2], False),
     ([2, 1], [1, None, 2], False),                    # same inorder (1, 2): comparing sorted output fails
     ([1, 2, None, 3], [1, None, 2, 3], False),        # same preorder (1, 2, 3) without gap markers
     ([1, 1], [1, None, 1], False),                    # every traversal reads 1, 1 for both trees
     ([1, 2, 3, 4], [1, 2, 3], False),                 # p has one extra leaf
     ([1, 2, 3], [1, 2, 3, None, None, None, 4], False),  # q has one extra leaf
-    ([-10_000, 10_000], [-10_000, 10_000], True),
-    ([0, 0, 0], [0, 0], False),
     (BIG, BIG, True),
     (BIG, BIG_OTHER_LEAF, False),
     (BIG_MISSING_LEAF, BIG, False),

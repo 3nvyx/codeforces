@@ -19,8 +19,6 @@ def inspect_clone(got, originals, adj):
     """Return None if `got` is a correct deep copy, otherwise a description of the problem."""
     if not adj:
         return None if got is None else "<expected None for an empty graph>"
-    if got is None:
-        return "<None, but the graph is not empty>"
     original_ids = {id(n) for n in originals}
     by_val = {}                         # val -> the one clone object carrying that val
     queue = deque([got])
@@ -108,8 +106,11 @@ def test_clone_graph(adj):
 
     got = mod.Solution().cloneGraph(originals[0] if originals else None)
 
+    wanted = "a deep copy with the same adjacency list as the input"
+    if got is None and adj:
+        fail(None, wanted, adjList=adj)
     problem = inspect_clone(got, originals, adj)
     if problem is not None:
-        fail(problem, "a deep copy with the same adjacency list as the input", adjList=adj)
+        fail(problem, wanted, adjList=adj)
     if snapshot != [(n.val, [id(x) for x in n.neighbors]) for n in originals]:
         fail("<the original graph was modified>", "the original graph left untouched", adjList=adj)

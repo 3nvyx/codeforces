@@ -31,13 +31,13 @@ Output: None
 
 ## Constraints
 
-- `0 <= k <= 10_000` where `k = len(lists)`
+- `k = len(lists)`, `0 <= k <= 10_000` on LeetCode; the tests here go up to 30,000 lists
 - each linked list has between `0` and `500` nodes
 - `-10_000 <= node.val <= 10_000`
 - every linked list is sorted in non-decreasing order
-- the total number of nodes is at most `10_000`
-- the largest tests reach 10,000 nodes in total: merge with loops, because a recursive merge
-  that deep exceeds Python's recursion limit
+- the total number of nodes is at most `10_000` on LeetCode; the tests here go up to 30,000
+- with that many nodes, merge with loops: a recursive merge that deep exceeds Python's
+  recursion limit
 
 ## Your task
 

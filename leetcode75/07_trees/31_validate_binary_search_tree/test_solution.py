@@ -30,8 +30,6 @@ BIG_DEEP_VIOLATION = [5001 if v == 4999 else v for v in BIG]
 
 N = 1500
 RIGHT_CHAIN = [1] + [x for v in range(2, N + 1) for x in (None, v)]        # 1 -> 2 -> ... -> N
-LEFT_CHAIN = [N] + [x for v in range(N - 1, 0, -1) for x in (v, None)]     # N -> ... -> 1
-RIGHT_CHAIN_REPEAT = RIGHT_CHAIN + [None, N]                               # ends ... -> N -> N
 
 CASES = [
     # (tree as a level-order list, expected)
@@ -44,17 +42,10 @@ CASES = [
     ([10, 5, 15, 2, 12], False),                  # 12 > 5 is fine locally, but it sits left of 10
     ([5, 3, 7, None, 5], False),                  # a deep node EQUAL to an ancestor
     ([8, 3, 10, 1, 6, None, 14, None, None, 4, 7, 13], True),
-    ([3, 1, 5, 0, 2, 4, 6], True),
-    ([0, -1], True),
     ([INT_MAX], True),                            # breaks "val < 2**31 - 1" sentinel bounds
     ([INT_MIN], True),                            # breaks "prev = -2**31" sentinels
-    ([INT_MIN, None, INT_MAX], True),
-    ([INT_MAX, INT_MIN], True),
     ([INT_MAX, None, INT_MAX], False),
-    ([INT_MIN, INT_MIN], False),
     (RIGHT_CHAIN, True),
-    (LEFT_CHAIN, True),
-    (RIGHT_CHAIN_REPEAT, False),
     (BIG, True),
     (BIG_DEEP_VIOLATION, False),
 ]

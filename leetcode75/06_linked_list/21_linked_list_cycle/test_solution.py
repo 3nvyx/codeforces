@@ -3,9 +3,10 @@ from lckit import build_list, check, load
 
 mod = load(__file__)
 
-# The maximum size: 10,000 nodes. Remembering visited nodes in a Python *list* (instead of a
-# set) makes every membership test a scan, about 50 million node comparisons in total here.
-BIG = list(range(10_000))
+# 50,000 nodes (LeetCode stops at 10,000, where every approach is fast). Remembering visited
+# nodes in a Python *list* instead of a set makes each membership test a scan: over a billion
+# node comparisons in total here.
+BIG = list(range(50_000))
 
 CASES = [
     # (values, pos, expected)   pos = index the tail links back to, -1 for no cycle
@@ -22,8 +23,8 @@ CASES = [
     ([1, 2, 3, 4, 5], 2, True),
     (BIG, -1, False),
     (BIG, 0, True),                    # one big loop through every node
-    (BIG, 9_999, True),                # long straight part, then a one-node loop at the very end
-    (BIG, 5_000, True),
+    (BIG, 49_999, True),               # long straight part, then a one-node loop at the very end
+    (BIG, 25_000, True),
 ]
 
 

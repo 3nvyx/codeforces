@@ -39,6 +39,9 @@ Output: -2
 - `-10 <= nums[i] <= 10`
 - the product of every subarray fits in a signed 32-bit integer
 
+The three largest tests allow 1 second instead of the usual 2. A single pass over the list needs
+a few milliseconds.
+
 ## Your task
 
 Fill in `Solution.maxProduct` in `solution.py`, then press **Cmd+Shift+B** or run:

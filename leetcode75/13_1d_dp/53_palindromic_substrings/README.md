@@ -34,6 +34,9 @@ Output: 6             # "a", "b", "b", "a", "bb", "abba"
 - `1 <= len(s) <= 1000`
 - `s` consists of lowercase English letters
 
+The largest test allows 1 second instead of the usual 2. An O(n²) solution needs a small
+fraction of that.
+
 ## Your task
 
 Fill in `Solution.countSubstrings` in `solution.py`, then press **Cmd+Shift+B** or run:

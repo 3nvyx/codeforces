@@ -20,7 +20,8 @@ file is in the active tab. More tasks (hint, reset, status, show print output) a
 1. Read the problem's `README.md` (Cmd+Shift+V renders it).
 2. Write your code in `solution.py`.
 3. Cmd+Shift+B (or `./lc test N`). Each failing case shows the input, the expected value and what
-   you returned. A solution that is too slow is stopped after 2 seconds per case.
+   you returned. A solution that is too slow is stopped after 2 seconds per case (a few large
+   cases use a tighter or looser limit; the problem's README says so).
 4. Stuck? Escalate one step at a time:
    `./lc hint N` (one hint per call) → `explanation.md` → `reference.py`.
 5. Solved it? Read `explanation.md` anyway and compare with `reference.py`. Then `./lc next`.

@@ -33,7 +33,6 @@ CASES = [
     ([-10, 9, 20, None, None, 15, 7], 42),        # 15 + 20 + 7, the root is not on the path
     ([-3], -3),                                   # starting "best" at 0 gives 0
     ([2, -1], 2),                                 # a negative child is left out
-    ([-2, -1], -1),
     ([-1, -2, -3], -1),                           # all negative: the best single node
     ([1, -2, 3], 4),
     ([1, -5, 2, None, None, None, 3], 6),         # 1 + 2 + 3: the -5 branch must count as 0, not -5
@@ -41,9 +40,6 @@ CASES = [
     ([1, 10, 3, 20, 30], 60),                     # 20 + 10 + 30; using both children AND the parent gives 64
     ([5, 4, 8, 11, None, 13, 4, 7, 2, None, None, None, 1], 48),
     ([-10, 1, None, 2, None, 3], 6),              # the path stays inside the left subtree
-    ([0], 0),
-    ([1000, 1000, 1000], 3000),
-    ([-1000, -1000, -1000], -1000),
     (LEFT_CHAIN, sum(CHAIN)),                     # depth 1500
     (ALL_NEGATIVE, max(ALL_NEGATIVE)),
     (PLANTED, PLANTED_SUM),

@@ -37,7 +37,7 @@ Output: False
 
 ## Constraints
 
-- the list has between `0` and `10_000` nodes
+- the list has between `0` and `10_000` nodes on LeetCode; the tests here go up to 50,000
 - `-100_000 <= node.val <= 100_000`
 - `pos` is `-1` or a valid index into the list
 

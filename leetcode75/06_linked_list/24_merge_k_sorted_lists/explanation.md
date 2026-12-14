@@ -58,14 +58,14 @@ In row 5 the two 4s tie on value; the list index (0 before 1) decides, and no no
 
 | Approach | Time | Space | Note |
 |----------|------|-------|------|
-| Merge the lists into the result one at a time | O(N · k) | O(1) | The result is re-walked for every list; times out with thousands of lists |
+| Merge the lists into the result one at a time | O(N · k) | O(1) | The result is re-walked for every list; times out on the tests with tens of thousands of lists |
 | Scan all `k` fronts for the minimum at every step | O(N · k) | O(1) | Same problem |
 | Collect every value, sort, build a new list | O(N log N) | O(N) | Passes, but ignores that the inputs are sorted and builds new nodes |
 | Divide and conquer: merge lists in pairs, round after round | O(N log k) | O(1) extra | Just as good as the heap; each round halves the number of lists and touches every node once |
 | Min-heap of the fronts (this one) | O(N log k) | O(k) | |
 
 For divide and conquer, use an iterative two-list merge. A recursive merge goes one call deep
-per node, and 10,000 nodes is beyond Python's recursion limit.
+per node, and tens of thousands of nodes is beyond Python's recursion limit.
 
 ## Common mistakes
 

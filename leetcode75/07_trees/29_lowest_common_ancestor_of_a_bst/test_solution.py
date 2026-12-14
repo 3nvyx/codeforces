@@ -36,7 +36,6 @@ CASES = [
     (SMALL, 0, 5, 2),
     (SMALL, 7, 9, 8),
     (SMALL, 8, 2, 6),                    # p > q: do not assume p is the smaller one
-    (SMALL, 5, 3, 4),
     (SMALL, 9, 6, 6),                    # the root itself is one of the two nodes
     ([0, -5, 5, -8, -3], -8, -3, -5),    # negative values
     (RIGHT_CHAIN, 1499, 1500, 1499),

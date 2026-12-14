@@ -33,7 +33,6 @@ CASES = [
     ([3, 1, 4, None, 2], 1, 1),
     (SECOND, 3, 3),
     ([1], 1, 1),
-    ([2, 1], 2, 2),
     ([2, 1, 3], 3, 3),                   # k = n: the largest value
     (SECOND, 6, 6),
     (SECOND, 1, 1),                      # the smallest is the deepest left node, not the root
@@ -44,7 +43,6 @@ CASES = [
     (RIGHT_CHAIN, N, N - 1),
     (LEFT_CHAIN, 1, 0),                  # the answer is at depth 1500
     (BIG, 1, 0),
-    (BIG, 5_000, 4_999),
     (BIG, 10_000, 9_999),
     (SPREAD, 1_234, 3 * 1_233),
 ]

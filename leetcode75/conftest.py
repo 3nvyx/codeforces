@@ -45,6 +45,13 @@ def _time_limit(request):
         signal.signal(signal.SIGALRM, previous)
 
 
+def pytest_make_parametrize_id(config, val, argname):
+    """Keep very long string inputs out of the test names."""
+    if isinstance(val, str) and len(val) > 40:
+        return f"{argname}_{len(val)}chars"
+    return None
+
+
 # --- keep the output readable: full details for the first few failures only ----
 
 _MAX_DETAILS = int(os.environ.get("LC_MAX_DETAILS", "0"))  # 0 = show everything

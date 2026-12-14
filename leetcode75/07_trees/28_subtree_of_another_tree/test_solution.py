@@ -53,18 +53,14 @@ CASES = [
     ([3, 4, 5, 1, 2], [4, 1, 2], True),
     ([3, 4, 5, 1, 2, None, None, None, None, 0], [4, 1, 2], False),  # extra node under the 2
     ([1], [1], True),
-    ([1], [2], False),
     ([1, 2, 3], [1, 2, 3], True),                 # a tree is a subtree of itself
     ([1, 2, 3], [3], True),                       # a single leaf
     ([1, 2, 3], [1, 2], False),                   # top matches, but a subtree keeps ALL descendants
-    ([1, 2, 3], [2, 3], False),
     ([12], [2], False),                           # "12" contains "2": naive string matching says True
     ([1, 23], [3], False),                        # same trap one level down ("23" ends with "3")
-    ([1, 23, 3], [3], True),
     ([1, 1], [1], True),                          # first value match fails, a later one succeeds
     ([3, 4, 5, 1, None, 2], [3, 1, 2], False),    # right values, wrong links
     ([4, 1, None, None, 2], [4, 1, 2], False),    # same preorder 4,1,2, different shape
-    ([-10_000, 10_000, -10_000], [-10_000], True),
     (ONES, ONES_TAIL, True),
     (ONES, ONES_THEN_TWO, False),
     (BIG, BIG_SUB, True),

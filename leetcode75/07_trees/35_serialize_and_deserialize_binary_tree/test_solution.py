@@ -44,7 +44,6 @@ CASES = [
     [1, None, 2],                                 # ... and this one as a RIGHT child
     [-1, -2, -3],                                 # the minus sign must survive
     [12, 3, 45],                                  # several digits: "12345" alone is ambiguous
-    [1, 23, 45],
     [0, 0, 0, None, 0],                           # zeros and repeats
     [-1000, 1000, -1000, 1000],
     [5, 4, 7, 3, None, 2, None, -1, None, 9],

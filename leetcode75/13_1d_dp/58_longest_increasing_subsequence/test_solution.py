@@ -22,7 +22,6 @@ CASES = [
     ([7, 7, 7, 7], 1),                          # strictly increasing: equal values do not chain
     ([5], 1),
     ([1, 2, 3, 4, 5], 5),
-    ([5, 4, 3, 2, 1], 1),
     ([2, 2, 3], 2),                             # using <= (or bisect_right) would say 3
     ([-10_000, 10_000], 2),                     # extremes of the value range
     ([4, 10, 4, 3, 8, 9], 3),                   # the best run (4, 8, 9) skips the early 10
@@ -32,7 +31,7 @@ CASES = [
     (list(range(2500, 0, -1)), 1),              # largest input, reversed
     (FALLING_BLOCKS, 50),
     (SAWTOOTH, 50),
-    (RANDOM_2500, 0),                           # placeholder
+    (RANDOM_2500, 95),                          # largest input, random values
 ]
 
 

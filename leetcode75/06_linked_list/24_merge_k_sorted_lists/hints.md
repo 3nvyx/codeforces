@@ -7,8 +7,9 @@ Open one at a time (click in Markdown preview, or `./lc hint 24`).
 
 With two lists, the next node of the result is the smaller of the two front nodes. With `k`
 lists it is the smallest of the `k` front nodes. Scanning all `k` fronts for every output node
-costs O(k) each time, O(N · k) in total, which is too slow when `k` is 10,000. You need a way
-to get "the smallest of the current fronts" quickly, while fronts keep being replaced.
+costs O(k) each time, O(N · k) in total, which is too slow when `k` is in the tens of
+thousands. You need a way to get "the smallest of the current fronts" quickly, while fronts
+keep being replaced.
 
 </details>
 

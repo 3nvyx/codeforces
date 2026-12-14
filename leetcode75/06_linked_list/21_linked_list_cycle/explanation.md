@@ -50,7 +50,7 @@ Without a cycle (`1 -> 2 -> 3`): after step 1, `slow` is at index 1 and `fast` a
 | Approach | Time | Space | Note |
 |----------|------|-------|------|
 | Remember visited nodes in a `set` | O(n) | O(n) | Simple and correct: `if node in seen: return True` |
-| Remember visited nodes in a `list` | O(n²) | O(n) | `in` on a list is a scan; too slow at 10,000 nodes |
+| Remember visited nodes in a `list` | O(n²) | O(n) | `in` on a list is a scan; times out on the 50,000-node tests |
 | Fast and slow pointers (this one) | O(n) | O(1) | Meets the O(1) memory follow-up |
 
 Nodes can go in a set because objects are hashable by identity by default; the set then answers

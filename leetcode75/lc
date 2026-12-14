@@ -181,7 +181,9 @@ def collect_status():
     status = {}
     for p in problems():
         r = results.get(p.name)
-        if r is None or r["error"]:
+        if is_untouched(p):
+            status[p] = "todo"      # an empty stub can pass a degenerate case; still not started
+        elif r is None or r["error"]:
             status[p] = "error"
         elif r["failed"] == 0 and r["passed"] > 0:
             status[p] = "solved"
@@ -212,7 +214,7 @@ def cmd_status(_):
                 mark = f"{GREEN}[x]{RESET}"
             elif s == "partial":
                 mark = f"{YELLOW}[~]{RESET}"
-            elif s == "error" and not is_untouched(p):
+            elif s == "error":
                 mark = f"{RED}[!]{RESET}"
             else:
                 mark = "[ ]"

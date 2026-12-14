@@ -41,6 +41,9 @@ Output: "racecar"     # the whole string
 - `1 <= len(s) <= 1000`
 - `s` contains only English letters (upper or lower case) and digits
 
+The two largest tests allow 1 second instead of the usual 2. An O(n²) solution needs a small
+fraction of that.
+
 ## Your task
 
 Fill in `Solution.longestPalindrome` in `solution.py`, then press **Cmd+Shift+B** or run:
