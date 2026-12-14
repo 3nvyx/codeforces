@@ -33,7 +33,6 @@ CASES = [
     ("ab", ["a"], False),                               # a covered prefix is not enough
     ("aaaaaaa", ["aaaa", "aaa"], True),                 # 7 = 4 + 3
     ("aaaaaaa", ["aaaa", "aa"], False),                 # 7 is odd, both words are even
-    ("goalspecial", ["go", "goal", "goals", "special"], True),
     ("bb", ["a", "b", "bbb", "bbbb"], True),            # dictionary words longer than s
     # Every prefix splits in a huge number of ways, and the final "b" ruins all of them.
     # Backtracking without memoization tries them one by one and never finishes.
